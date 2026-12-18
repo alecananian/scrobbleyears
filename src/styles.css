@@ -83,7 +83,12 @@ h2 { font-size: 1.5rem; font-weight: 700; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-.top { padding: 24px 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 24px 0; }
+.mine form { display: flex; gap: 8px; }
+.mine input { width: 15rem; min-height: 40px; padding: 0 12px; font-size: 0.95rem; }
+.mine form button, .mine .toggle { min-height: 40px; padding: 0 14px; font-size: 0.95rem; background: var(--ink); color: var(--paper); }
+.mine form button:hover, .mine .toggle:hover { opacity: 0.85; }
+.mine .toggle { display: none; }
 .top a { display: inline-flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 700; text-decoration: none; }
 
 button, input, select { font: inherit; color: inherit; min-height: 48px; border-radius: 10px; }
@@ -299,6 +304,13 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 .github { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; }
 
 @media (max-width: 680px) {
+  /* No room beside the logo: a button opens the box in its own row. */
+  .mine { display: contents; }
+  .mine .toggle { display: block; }
+  .mine form { display: none; order: 1; flex-basis: 100%; }
+  .mine.open form { display: flex; }
+  .mine.open .toggle { background: transparent; color: inherit; border-color: var(--line); }
+  .mine input { flex: 1; width: auto; }
   #root { padding: 0 18px; }
   .ranges { flex-wrap: nowrap; }
   .ranges .wide-only { display: none; }
