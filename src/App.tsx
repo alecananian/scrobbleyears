@@ -13,6 +13,7 @@ import { eraName } from './format.ts'
 import { HeydayChip } from './HeydayChip.tsx'
 import { albumUrl, artistUrl, playsUrl, userUrl } from './lastfmLinks.ts'
 import { Loading } from './Loading.tsx'
+import { HeaderStart } from './HeaderStart.tsx'
 import { Logo } from './Logo.tsx'
 import { parseRoute, reportUrl, type Route } from './route.ts'
 import { Out } from './Out.tsx'
@@ -145,6 +146,15 @@ export function App() {
           <Logo />
           Scrobble Years
         </a>
+        {route.user && (
+          <HeaderStart
+            onSubmit={(mine) => {
+              // Same period they were looking at, so a shared 2026 report leads to their own 2026.
+              go({ ...HOME, user: mine, range })
+              scrollTo(0, 0)
+            }}
+          />
+        )}
       </header>
       <main>
         {!route.user ? (
