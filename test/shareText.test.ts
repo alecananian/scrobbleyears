@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findMeeting } from '../src/meeting.ts'
-import { halvesShareText, linesShareText, reportShareText } from '../src/shareText.ts'
+import { halvesShareText, linesShareText, reportShareText, withLink } from '../src/shareText.ts'
 
 describe('reportShareText', () => {
   it('names the year', () => {
@@ -39,6 +39,20 @@ describe('linesShareText', () => {
     )
     expect(linesShareText(['rappzula', 'JoshuaOliver'], meeting)).toBe(
       'rappzula and JoshuaOliver: You were both 22 in 2009. Your music is 20 years apart now. Compare yours at scrobbleyears.com',
+    )
+  })
+})
+
+describe('withLink', () => {
+  const url = 'https://scrobbleyears.com/rappzula/2026'
+  it('puts the link where the site name was', () => {
+    expect(withLink(reportShareText('rappzula', 39, '2026'), url)).toBe(
+      `rappzula’s listening age in 2026 is 39. What’s yours? ${url}`,
+    )
+  })
+  it('works for comparisons', () => {
+    expect(withLink(halvesShareText(['rappzula', 'JoshuaOliver'], [39, 59], '2026'), url)).toBe(
+      `rappzula and JoshuaOliver’s music is 20 years apart in 2026 (39 vs 59). Compare yours: ${url}`,
     )
   })
 })

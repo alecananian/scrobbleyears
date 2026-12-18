@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import type { Friend, FriendsResponse } from '../shared/api.ts'
+import { withLink } from './shareText.ts'
 
 interface ShareActionsProps {
   /** Address of this page, without the site name. */
@@ -20,11 +21,15 @@ interface ShareActionsProps {
 }
 
 /**
- * What the browser's own share menu can do here: send the image itself, send only a link,
- * or nothing at all (most desktop Firefox and Linux browsers), in which case Share copies the link.
+ * What Share sends here. Phones and tablets get the image, which is what people post there.
+ * Computers get one line of text with the link in it: their share menus mostly end in Copy, and
+ * pasting copied images into chat apps like Discord drops the text. Browsers with no share
+ * menu at all (most desktop Firefox and Linux) get nothing, and Share copies the link instead.
  */
 function shareSupport(): 'image' | 'link' | null {
   if (typeof navigator === 'undefined' || !navigator.share) return null
+  const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+  if (!touch) return 'link'
   const probe = new File([new Uint8Array(1)], 'probe.png', { type: 'image/png' })
   try {
     return navigator.canShare?.({ files: [probe] }) ? 'image' : 'link'
@@ -131,8 +136,12 @@ export function ShareActions({
     if (!SHARE) return copyLink()
     const url = `${location.origin}${path}`
     try {
-      const files = SHARE === 'image' && ready ? [await image()] : undefined
-      await navigator.share({ title: 'Scrobble Years', text: shareText, url, ...(files && { files }) })
+      if (SHARE === 'image' && ready) {
+        await navigator.share({ title: 'Scrobble Years', text: shareText, url, files: [await image()] })
+      } else {
+        // The link goes inside the text, so a copied share pastes as one message.
+        await navigator.share({ title: 'Scrobble Years', text: withLink(shareText, url) })
+      }
     } catch (error) {
       // Closing the share menu isn't a failure.
       if (error instanceof DOMException && error.name === 'AbortError') return
