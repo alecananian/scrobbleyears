@@ -18,6 +18,7 @@ import { parseRoute, reportUrl, type Route } from './route.ts'
 import { Out } from './Out.tsx'
 import { drawShareImage } from './shareImage.ts'
 import { ShareActions } from './ShareActions.tsx'
+import { reportShareText } from './shareText.ts'
 import { useListeningAge } from './useListeningAge.ts'
 import { YearChart } from './YearChart.tsx'
 
@@ -333,6 +334,7 @@ function Result({ done, useEras, onToggleEras, onOpen, onCompare, stale }: Resul
           <ShareActions
             path={reportUrl(report)}
             draw={() => drawShareImage(report)}
+            shareText={reportShareText(report.user, result.age, report.range)}
             compareLabel="Compare"
             onCompare={onCompare}
             friendsOf={report.user}

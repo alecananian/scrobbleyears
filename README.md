@@ -60,7 +60,7 @@ It runs as one Worker that serves the site and the API, with a D1 database and a
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create listening-age`, then put the printed `database_id` in `wrangler.jsonc`.
-3. `APP_CONTACT` in `wrangler.jsonc` is `https://scrobbleyears.com`, which MusicBrainz uses to identify the app. Change it if the site moves. The share images print `scrobbleyears.com` too (`SITE` in `src/canvas.ts`).
+3. `APP_CONTACT` in `wrangler.jsonc` is `https://scrobbleyears.com`, which MusicBrainz uses to identify the app. Change it if the site moves. The share images print `scrobbleyears.com` too and the share text (`SITE` in `src/shareText.ts`).
 4. `npm run db:remote`
 5. `npm run deploy`
 6. `npx wrangler secret put LASTFM_API_KEY`
