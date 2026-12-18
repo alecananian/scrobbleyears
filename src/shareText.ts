@@ -27,3 +27,11 @@ export function halvesShareText(users: [string, string], ages: [number, number],
 export function linesShareText(users: [string, string], meeting: Meeting): string {
   return `${users[0]} and ${users[1]}: ${meeting.headline}. ${meeting.detail} Compare yours at ${SITE}`
 }
+
+/**
+ * The same text with the page's own link where the site's name was, for shares that are only text:
+ * "…is 39. What’s yours? https://scrobbleyears.com/rappzula/2026".
+ */
+export function withLink(text: string, url: string): string {
+  return text.replace(` Find out at ${SITE}`, ` ${url}`).replace(` at ${SITE}`, `: ${url}`)
+}
