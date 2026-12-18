@@ -65,6 +65,8 @@ It runs as one Worker that serves the site and the API, with a D1 database and a
 5. `npm run deploy`
 6. `npx wrangler secret put LASTFM_API_KEY`
 
+The worker serves scrobbleyears.com and www.scrobbleyears.com through the `routes` in `wrangler.jsonc`. Each deploy attaches them. The domain must be on the same Cloudflare account, with no other DNS records on either name.
+
 ### Deploying automatically
 
 `.github/workflows/deploy.yml` deploys every merge to `main`. It runs the tests and the build, applies any new database migrations, and then deploys the worker. It loads `data/seed.sql` only when the database has no release years yet, when that file changed, or when run by hand with "Reload the release years" ticked.
@@ -72,7 +74,7 @@ It runs as one Worker that serves the site and the API, with a D1 database and a
 Before the first run:
 
 1. Do steps 2 and 3 above and commit the real `database_id`. D1 ids aren't secret. The workflow stops with a message while the placeholder is still there.
-2. Create a Cloudflare API token from the "Edit Cloudflare Workers" template, and add D1 Edit permission to it.
+2. Create a Cloudflare API token from the "Edit Cloudflare Workers" template. Add Account → D1 → Edit, and include scrobbleyears.com under Zone Resources so it can attach the domain.
 3. Add the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, under Settings → Secrets and variables → Actions.
 4. Set the Last.fm key once with step 6 above, or add `LASTFM_API_KEY` as a repository secret so every deploy keeps it up to date.
 
