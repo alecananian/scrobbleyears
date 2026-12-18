@@ -1,0 +1,9 @@
+.env*
+!.env.example
+node_modules/
+.next/
+dist/
+.DS_Store
+.wrangler/
+worker-configuration.d.ts
+data/.*
