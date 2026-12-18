@@ -21,7 +21,7 @@ interface ShareActionsProps {
 
 /**
  * What the browser's own share menu can do here: send the image itself, send only a link,
- * or nothing at all (most desktop Firefox and Linux browsers), in which case there's no Share button.
+ * or nothing at all (most desktop Firefox and Linux browsers), in which case Share copies the link.
  */
 function shareSupport(): 'image' | 'link' | null {
   if (typeof navigator === 'undefined' || !navigator.share) return null
@@ -117,7 +117,17 @@ export function ShareActions({
     if (ready && SHARE === 'image') image().catch(() => {})
   }, [path, ready])
 
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${location.origin}${path}`)
+      setNote('Link copied')
+    } catch {
+      setNote('Couldn’t copy. The link is in your address bar.')
+    }
+  }
+  // One button everywhere: the device's share menu where there is one, otherwise copy the link.
   const share = async () => {
+    if (!SHARE) return copyLink()
     const url = `${location.origin}${path}`
     try {
       const files = SHARE === 'image' && ready ? [await image()] : undefined
@@ -125,15 +135,7 @@ export function ShareActions({
     } catch (error) {
       // Closing the share menu isn't a failure.
       if (error instanceof DOMException && error.name === 'AbortError') return
-      setNote('Couldn’t open sharing. Try Copy link or Save image.')
-    }
-  }
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(`${location.origin}${path}`)
-      setNote('Link copied')
-    } catch {
-      setNote('Couldn’t copy. The link is in your address bar.')
+      await copyLink()
     }
   }
   const saveImage = async () => {
@@ -157,12 +159,9 @@ export function ShareActions({
   return (
     <div className="share">
       <div className="actions">
-        {SHARE && (
-          <button type="button" className="primary" onClick={share} disabled={SHARE === 'image' && !ready}>
-            Share
-          </button>
-        )}
-        <button type="button" onClick={copyLink}>Copy link</button>
+        <button type="button" className="primary" onClick={share} disabled={SHARE === 'image' && !ready}>
+          Share
+        </button>
         <button type="button" onClick={saveImage} disabled={!ready}>Save image</button>
         <button type="button" aria-expanded={asking} onClick={() => setAsking((a) => !a)}>{compareLabel}</button>
         <span role="status">{note}</span>
