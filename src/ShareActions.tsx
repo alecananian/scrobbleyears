@@ -77,7 +77,8 @@ export function ShareActions({
   compareUrl,
   skip = [],
 }: ShareActionsProps) {
-  const [note, setNote] = useState('')
+  // A short confirmation, shown in a bubble over the button that caused it.
+  const [note, setNote] = useState<{ text: string; from: 'share' | 'save'; at: number } | null>(null)
   const [asking, setAsking] = useState(false)
   const [typed, setTyped] = useState('')
   const friends = useFriends(friendsOf, asking)
@@ -95,7 +96,7 @@ export function ShareActions({
   }
   useEffect(() => {
     if (!note) return
-    const timer = setTimeout(() => setNote(''), 4000)
+    const timer = setTimeout(() => setNote(null), 3000)
     return () => clearTimeout(timer)
   }, [note])
 
@@ -120,9 +121,9 @@ export function ShareActions({
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(`${location.origin}${path}`)
-      setNote('Link copied')
+      setNote({ text: 'Link copied', from: 'share', at: Date.now() })
     } catch {
-      setNote('Couldn’t copy. The link is in your address bar.')
+      setNote({ text: 'Couldn’t copy. The link is in your address bar.', from: 'share', at: Date.now() })
     }
   }
   // One button everywhere: the device's share menu where there is one, otherwise copy the link.
@@ -146,9 +147,9 @@ export function ShareActions({
       link.download = file.name
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
-      setNote('Image saved')
+      setNote({ text: 'Image saved', from: 'save', at: Date.now() })
     } catch {
-      setNote('Couldn’t create the image.')
+      setNote({ text: 'Couldn’t create the image.', from: 'save', at: Date.now() })
     }
   }
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -159,12 +160,19 @@ export function ShareActions({
   return (
     <div className="share">
       <div className="actions">
-        <button type="button" className="primary" onClick={share} disabled={SHARE === 'image' && !ready}>
-          Share
-        </button>
-        <button type="button" onClick={saveImage} disabled={!ready}>Save image</button>
+        <span className="anchor">
+          <button type="button" className="primary" onClick={share} disabled={SHARE === 'image' && !ready}>
+            Share
+          </button>
+          {note?.from === 'share' && <Bubble key={note.at}>{note.text}</Bubble>}
+        </span>
+        <span className="anchor">
+          <button type="button" onClick={saveImage} disabled={!ready}>Save image</button>
+          {note?.from === 'save' && <Bubble key={note.at}>{note.text}</Bubble>}
+        </span>
         <button type="button" aria-expanded={asking} onClick={() => setAsking((a) => !a)}>{compareLabel}</button>
-        <span role="status">{note}</span>
+        {/* Screen readers hear the note from here; the bubble is only for the eye. */}
+        <span role="status" className="sr-only">{note?.text}</span>
       </div>
       {asking && (
         <div className="versus">
@@ -229,5 +237,14 @@ function Avatar({ name, image }: Friend) {
     <img src={image} alt="" onError={() => setBroken(true)} />
   ) : (
     <span aria-hidden="true">{name[0]}</span>
+  )
+}
+
+/** Floats above its button, so showing it never moves anything on the page. */
+function Bubble({ children }: { children: string }) {
+  return (
+    <span className="bubble" aria-hidden="true">
+      {children}
+    </span>
   )
 }
