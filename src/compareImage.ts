@@ -1,6 +1,6 @@
-import type { Report } from '../shared/api.ts'
+import type { Report, SharedDone } from '../shared/api.ts'
 import { rangeLabel } from '../shared/ranges.ts'
-import { DARK, H, loadCover, M, newSheet, W } from './canvas.ts'
+import { caption, DARK, drawCover, H, loadCover, M, newSheet, W } from './canvas.ts'
 import { BACKDROP_COVERS, pageAccents, pickAccent } from './coverTheme.ts'
 import { eraName } from './format.ts'
 import type { AgePoint, Meeting } from './meeting.ts'
@@ -15,36 +15,88 @@ function pickAccents(covers: HTMLImageElement[][]): string[] {
   return [first, pickAccent(covers[1]!, first)]
 }
 
-/** One person above the other, each on their own covers, with the gap between them on the seam. */
-export async function drawHalvesImage(reports: [Report, Report]): Promise<File> {
-  const [covers, sheet] = await Promise.all([Promise.all(reports.map(loadCovers)), newSheet()])
+/** Where things sit in each half: roomy when it's just the two of them, snug to make space for albums. */
+const ROOMY = { seam: H / 2, name: 108, age: 440, ageSize: 400, era: 530, eraSize: 40, r: 140 }
+const SNUG = { seam: 380, name: 96, age: 276, ageSize: 190, era: 332, eraSize: 36, r: 116 }
+/** The page lists up to four shared albums; the image shows the same ones at the same size as a single report. */
+const SHARED = 4
+const GAP = 24
+const COVER = (W - M * 2 - GAP * (SHARED - 1)) / SHARED
+
+/**
+ * One person above the other, each on their own covers, with the gap between them on the seam.
+ * When they have albums in common, the halves shrink to make room for a row of them underneath.
+ */
+export async function drawHalvesImage(reports: [Report, Report], shared: SharedDone | null): Promise<File> {
+  const albums = shared?.albums.slice(0, SHARED) ?? []
+  const [covers, art, sheet] = await Promise.all([
+    Promise.all(reports.map(loadCovers)),
+    Promise.all(albums.map((a) => loadCover(a.image))),
+    newSheet(),
+  ])
   const { ctx, text } = sheet
   const accents = pickAccents(covers)
+  const at = albums.length ? SNUG : ROOMY
   ctx.fillStyle = DARK
   ctx.fillRect(0, 0, W, H)
+  // The circle on the seam, which the second name has to stay clear of.
+  const [x, y, r] = [W - M - at.r, at.seam, at.r]
   for (const [i, report] of reports.entries()) {
-    const top = (i * H) / 2
-    sheet.haze(covers[i]!, 0, top, W, H / 2)
+    const top = i * at.seam
+    sheet.haze(covers[i]!, 0, top, W, at.seam)
     ctx.fillStyle = accents[i]!
     ctx.beginPath()
-    ctx.arc(M + 11, top + 92, 11, 0, Math.PI * 2)
+    ctx.arc(M + 11, top + at.name - 16, 11, 0, Math.PI * 2)
     ctx.fill()
     ctx.fillStyle = '#ffffff'
     // The period sits top right, level with the first name.
     let room = W - M * 2 - 38
     if (i === 0) {
       ctx.textAlign = 'right'
-      text(rangeLabel(report.range), W - M, top + 106, 32, 600)
+      text(rangeLabel(report.range), W - M, top + at.name - 2, 32, 600)
       room -= ctx.measureText(rangeLabel(report.range)).width + 32
       ctx.textAlign = 'left'
+    } else room = x - r - 32 - (M + 38)
+    text(report.user, M + 38, top + at.name, 46, 600, room)
+    // Big digits sit a little in from their box, so they're nudged left to line up with the text.
+    text(String(report.result!.age), M - at.ageSize * 0.035, top + at.age, at.ageSize, 800)
+    text(`Standout years: ${eraName(report.result!.era)}`, M, top + at.era, at.eraSize, 400, 600)
+  }
+
+  if (albums.length) {
+    // The albums get a band of their own, on their own covers, so neither person's half claims them.
+    const top = at.seam * 2
+    const backdrop = art.filter((c) => c !== null)
+    sheet.haze(backdrop.length ? backdrop : [...covers[0]!.slice(0, 1), ...covers[1]!.slice(0, 1)], 0, top, W, H - top)
+    ctx.fillStyle = '#ffffff'
+    text('What you both play', M, top + 76, 38, 600)
+    ctx.textAlign = 'right'
+    ctx.fillStyle = '#d4d4d9'
+    text(`${shared!.count} ${shared!.count === 1 ? 'album' : 'albums'} in common`, W - M, top + 76, 28, 400)
+    ctx.textAlign = 'left'
+    for (const [n, album] of albums.entries()) {
+      const left = M + n * (COVER + GAP)
+      const cover = top + 104
+      drawCover(sheet, album, art[n] ?? null, left, cover, COVER)
+      ctx.fillStyle = '#ffffff'
+      caption(sheet, album.title, left, cover + COVER + 36, 25, 600, COVER)
+      caption(sheet, album.artist, left, cover + COVER + 68, 25, 400, COVER)
+      // Each person's plays next to their colour, like the page.
+      let along = left
+      for (const [i, plays] of album.plays.entries()) {
+        ctx.fillStyle = accents[i]!
+        ctx.beginPath()
+        ctx.arc(along + 8, cover + COVER + 96, 8, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = '#ffffff'
+        caption(sheet, plays.toLocaleString(), along + 24, cover + COVER + 104, 24, 400, COVER / 2 - 24)
+        along += 24 + ctx.measureText(plays.toLocaleString()).width + 20
+      }
     }
-    text(report.user, M + 38, top + 108, 46, 600, room)
-    text(String(report.result!.age), M - 14, top + 440, 400, 800)
-    text(`Standout years: ${eraName(report.result!.era)}`, M, top + 530, 40, 400, 600)
   }
 
   const gap = Math.abs(reports[0].result!.age - reports[1].result!.age)
-  const [x, y, r] = [W - M - 140, H / 2, 140]
+  const k = r / ROOMY.r
   ctx.fillStyle = '#ffffff'
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
@@ -52,12 +104,12 @@ export async function drawHalvesImage(reports: [Report, Report]): Promise<File> 
   ctx.fillStyle = DARK
   ctx.textAlign = 'center'
   if (gap) {
-    text(String(gap), x, y + 22, 128, 800, r * 1.6)
-    text(gap === 1 ? 'year' : 'years', x, y + 62, 36, 600)
-    text('apart', x, y + 100, 36, 600)
+    text(String(gap), x, y + 22 * k, 128 * k, 800, r * 1.6)
+    text(gap === 1 ? 'year' : 'years', x, y + 62 * k, 36 * k, 600)
+    text('apart', x, y + 100 * k, 36 * k, 600)
   } else {
-    text('Same', x, y - 4, 62, 800)
-    text('age', x, y + 56, 62, 800)
+    text('Same', x, y - 4 * k, 62 * k, 800)
+    text('age', x, y + 56 * k, 62 * k, 800)
   }
   ctx.fillStyle = '#ffffff'
   sheet.signature('#ffffff', DARK, accents[0]!)

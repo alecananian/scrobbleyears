@@ -1,3 +1,4 @@
+import { sleeve } from './Cover.tsx'
 import { blurredCovers, loadImage, SHADE } from './coverTheme.ts'
 import { SITE } from './shareText.ts'
 
@@ -97,4 +98,42 @@ export async function loadCover(url: string | undefined): Promise<HTMLImageEleme
   if (image) return image
   await new Promise((resolve) => setTimeout(resolve, 800))
   return loadImage(sharp)
+}
+
+/** An album cover in a rounded square, or a plain sleeve when there's no art, the way the page shows it. */
+export function drawCover(
+  { ctx, font }: Sheet,
+  album: { title: string; artist: string },
+  cover: HTMLImageElement | null,
+  x: number,
+  y: number,
+  size: number,
+) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(x, y, size, size, 8)
+  ctx.clip()
+  if (cover) {
+    // Fill the square without stretching covers that aren't square.
+    const side = Math.min(cover.naturalWidth, cover.naturalHeight)
+    ctx.drawImage(cover, (cover.naturalWidth - side) / 2, (cover.naturalHeight - side) / 2, side, side, x, y, size, size)
+  } else {
+    const { color, initial } = sleeve(album)
+    ctx.fillStyle = { ink: '#1b1611', red: '#b3321a', blue: '#1d6fa5' }[color]
+    ctx.fillRect(x, y, size, size)
+    ctx.fillStyle = '#ffffff'
+    ctx.textAlign = 'center'
+    font(Math.round(size * 0.524), 800)
+    ctx.fillText(initial, x + size / 2, y + size / 2 + size * 0.181)
+  }
+  ctx.restore()
+}
+
+/** Cuts a line off with an ellipsis instead of shrinking it, so captions in a row all stay the same size. */
+export function caption({ ctx, font }: Sheet, value: string, x: number, y: number, size: number, weight: number, width: number) {
+  font(size, weight)
+  let fitted = value
+  while (ctx.measureText(fitted).width > width && fitted.length > 1)
+    fitted = `${[...fitted.replace(/…$/, '')].slice(0, -1).join('').trimEnd()}…`
+  ctx.fillText(fitted, x, y)
 }

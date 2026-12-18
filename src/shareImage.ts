@@ -2,8 +2,7 @@ import { isThin } from '../shared/age.ts'
 import { cleanTitle } from '../shared/albums.ts'
 import type { Report, EraAlbum } from '../shared/api.ts'
 import { rangeLabel } from '../shared/ranges.ts'
-import { sleeve } from './Cover.tsx'
-import { DARK, H, loadCover, M, newSheet, W } from './canvas.ts'
+import { caption, DARK, drawCover, H, loadCover, M, newSheet, W } from './canvas.ts'
 import { BACKDROP_COVERS, pageAccents, pickAccent } from './coverTheme.ts'
 import { eraName } from './format.ts'
 
@@ -18,15 +17,7 @@ export async function drawShareImage(report: Report): Promise<File> {
   if (!result) throw new Error('No result to draw')
   const albums = report.eraAlbums.slice(0, ALBUMS)
   const [covers, sheet] = await Promise.all([Promise.all(albums.map((a) => loadCover(a.image))), newSheet()])
-  const { ctx, font, text } = sheet
-  /** Cuts off with an ellipsis, so album captions all stay the same size. */
-  const caption = (value: string, x: number, y: number, weight: number) => {
-    font(25, weight)
-    let fitted = value
-    while (ctx.measureText(fitted).width > COVER && fitted.length > 1)
-      fitted = `${[...fitted.replace(/…$/, '')].slice(0, -1).join('').trimEnd()}…`
-    ctx.fillText(fitted, x, y)
-  }
+  const { ctx, text } = sheet
 
   const art = covers.slice(0, BACKDROP_COVERS).filter((c) => c !== null)
   const colors = art.length ? { ...COVERED, accent: pageAccents()[0] ?? pickAccent(art) } : YELLOW
@@ -64,27 +55,10 @@ export async function drawShareImage(report: Report): Promise<File> {
 
   text('The albums behind it', M, 908, 38, 600)
   const drawAlbum = (album: EraAlbum, cover: HTMLImageElement | null, x: number, y: number) => {
-    ctx.save()
-    ctx.beginPath()
-    ctx.roundRect(x, y, COVER, COVER, 8)
-    ctx.clip()
-    if (cover) {
-      // Fill the square without stretching covers that aren't square.
-      const side = Math.min(cover.naturalWidth, cover.naturalHeight)
-      ctx.drawImage(cover, (cover.naturalWidth - side) / 2, (cover.naturalHeight - side) / 2, side, side, x, y, COVER, COVER)
-    } else {
-      const { color, initial } = sleeve(album)
-      ctx.fillStyle = { ink: '#1b1611', red: '#b3321a', blue: '#1d6fa5' }[color]
-      ctx.fillRect(x, y, COVER, COVER)
-      ctx.fillStyle = '#ffffff'
-      ctx.textAlign = 'center'
-      font(110, 800)
-      ctx.fillText(initial, x + COVER / 2, y + COVER / 2 + 38)
-    }
-    ctx.restore()
+    drawCover(sheet, album, cover, x, y, COVER)
     ctx.fillStyle = colors.text
-    caption(cleanTitle(album.title), x, y + COVER + 36, 600)
-    caption(album.artist, x, y + COVER + 68, 400)
+    caption(sheet, cleanTitle(album.title), x, y + COVER + 36, 25, 600, COVER)
+    caption(sheet, album.artist, x, y + COVER + 68, 25, 400, COVER)
   }
   for (const [i, album] of albums.entries()) drawAlbum(album, covers[i] ?? null, M + i * (COVER + GAP), 936)
 
