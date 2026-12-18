@@ -7,6 +7,11 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  // Cloudflare creates the DNS records and certificates. Both names need no other DNS records.
+  "routes": [
+    { "pattern": "scrobbleyears.com", "custom_domain": true },
+    { "pattern": "www.scrobbleyears.com", "custom_domain": true }
+  ],
   "vars": {
     // MusicBrainz asks apps to identify themselves. Set this to your public site or repo URL.
     "APP_CONTACT": "https://scrobbleyears.com"
