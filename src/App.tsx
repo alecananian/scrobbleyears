@@ -330,7 +330,14 @@ function Result({ done, useEras, onToggleEras, onOpen, onCompare, stale }: Resul
               those years.
             </p>
           )}
-          <ShareActions path={reportUrl(report)} draw={() => drawShareImage(report)} compareLabel="Compare" onCompare={onCompare} friendsOf={report.user} />
+          <ShareActions
+            path={reportUrl(report)}
+            draw={() => drawShareImage(report)}
+            compareLabel="Compare"
+            onCompare={onCompare}
+            friendsOf={report.user}
+            compareUrl={(other) => reportUrl({ user: report.user, versus: other, range: report.range, useEras: true })}
+          />
         </div>
       </section>
       {report.since !== undefined && <AgeChart key={report.user} report={report} since={report.since} onOpen={onOpen} />}

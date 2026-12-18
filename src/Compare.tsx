@@ -78,6 +78,7 @@ function Halves({ reports, stale, onPerson, onCompare }: CompareProps) {
         compareLabel="Compare someone else"
         friendsOf={first.user}
         skip={[second.user]}
+        compareUrl={(other) => reportUrl({ user: first.user, versus: other, range: first.range, useEras: true })}
         onCompare={onCompare}
       />
       {shared && (
@@ -165,6 +166,7 @@ function Histories({ reports, stale, onRange, onPerson, onCompare }: CompareProp
         compareLabel="Compare someone else"
         friendsOf={first.user}
         skip={[second.user]}
+        compareUrl={(other) => reportUrl({ user: first.user, versus: other, range: 'all', useEras: true })}
         onCompare={onCompare}
       />
     </article>

@@ -134,8 +134,8 @@ button:disabled { opacity: 0.45; cursor: default; background: transparent; color
 .versus .hint { font-size: 0.9rem; opacity: 0.75; }
 .friends { display: grid; gap: 8px; }
 .friends ul { display: flex; flex-wrap: wrap; gap: 8px; max-height: 13.5rem; overflow-y: auto; margin: 0; padding: 2px; list-style: none; }
-.friends li button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 4px; border-radius: 20px; border-color: var(--line); font-weight: 500; }
-.friends li button:hover { border-color: var(--ink); }
+.friends li a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 4px; border: 2px solid var(--line); border-radius: 20px; color: inherit; font-weight: 500; text-decoration: none; }
+.friends li a:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .friends img, .friends li span { flex: none; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
 .friends li span { display: grid; place-items: center; background: var(--line); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; }
 

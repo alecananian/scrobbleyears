@@ -11,6 +11,8 @@ interface ShareActionsProps {
   onCompare: (user: string) => void
   /** Whose Last.fm friends to suggest. */
   friendsOf: string
+  /** The address of the comparison with someone, so suggestions are real links. */
+  compareUrl: (user: string) => string
   /** People not to suggest, because they're already on the page. */
   skip?: string[]
 }
@@ -47,7 +49,7 @@ function useFriends(user: string, wanted: boolean): Friend[] | null {
   return found?.user === user ? found.friends : null
 }
 
-export function ShareActions({ path, draw, ready = true, compareLabel, onCompare, friendsOf, skip = [] }: ShareActionsProps) {
+export function ShareActions({ path, draw, ready = true, compareLabel, onCompare, friendsOf, compareUrl, skip = [] }: ShareActionsProps) {
   const [note, setNote] = useState('')
   const [asking, setAsking] = useState(false)
   const [typed, setTyped] = useState('')
@@ -116,10 +118,18 @@ export function ShareActions({ path, draw, ready = true, compareLabel, onCompare
                   <ul>
                     {suggestions.map((f) => (
                       <li key={f.name}>
-                        <button type="button" onClick={() => pick(f.name)}>
+                        <a
+                          href={compareUrl(f.name)}
+                          onClick={(e) => {
+                            // Let the browser open new tabs and windows itself.
+                            if (e.metaKey || e.ctrlKey || e.shiftKey) return
+                            e.preventDefault()
+                            pick(f.name)
+                          }}
+                        >
                           <Avatar {...f} />
                           {f.name}
-                        </button>
+                        </a>
                       </li>
                     ))}
                   </ul>
