@@ -10,11 +10,11 @@ const DROP_EVERY_WHEN_BEHIND = 240
 const SPOTLIGHT_EVERY = 3200
 /** All about the same length, so each one fits on a single line at every screen size. */
 const LINES = [
-  'Carbon dating your albums…',
-  'Counting your records’ rings…',
-  'Asking your albums their age…',
-  'Checking your albums’ IDs…',
-  'Dusting off your old records…',
+  'Carbon dating the albums…',
+  'Counting the records’ rings…',
+  'Asking the albums their age…',
+  'Checking the albums’ IDs…',
+  'Dusting off the old records…',
 ]
 const NEXT_LINE_EVERY = 12_000
 const idOf = (a: LoadingAlbum) => `${a.artist}|${a.title}`

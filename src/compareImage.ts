@@ -69,7 +69,7 @@ export async function drawHalvesImage(reports: [Report, Report], shared: SharedD
     const backdrop = art.filter((c) => c !== null)
     sheet.haze(backdrop.length ? backdrop : [...covers[0]!.slice(0, 1), ...covers[1]!.slice(0, 1)], 0, top, W, H - top)
     ctx.fillStyle = '#ffffff'
-    text('What you both play', M, top + 76, 38, 600)
+    text('What they both play', M, top + 76, 38, 600)
     ctx.textAlign = 'right'
     ctx.fillStyle = '#d4d4d9'
     text(`${shared!.count} ${shared!.count === 1 ? 'album' : 'albums'} in common`, W - M, top + 76, 28, 400)

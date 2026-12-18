@@ -87,11 +87,11 @@ function Halves({ reports, stale, onPerson, onCompare }: CompareProps) {
       />
       {shared && (
         <section className="chart common">
-          <h2>What you both play</h2>
+          <h2>What they both play</h2>
           <p>
             {shared.count
-              ? `${shared.count} of your top albums ${shared.count === 1 ? 'is' : 'are'} the same ${rangePhrase(first.range)}`
-              : `None of your top albums are the same ${rangePhrase(first.range)}`}
+              ? `${shared.count} of their top albums ${shared.count === 1 ? 'is' : 'are'} the same ${rangePhrase(first.range)}`
+              : `None of their top albums are the same ${rangePhrase(first.range)}`}
           </p>
           {shared.count > 0 && (
             <ul>
@@ -139,7 +139,7 @@ function Histories({ reports, stale, onRange, onPerson, onCompare }: CompareProp
     <article className={stale ? 'stale' : ''}>
       <section className="together hero">
         <p><Person report={first} onPerson={onPerson} /> and <Person report={second} onPerson={onPerson} /></p>
-        <h1>{finished ? meeting.headline : 'Lining up your Scrobble Years…'}</h1>
+        <h1>{finished ? meeting.headline : 'Lining up their Scrobble Years…'}</h1>
         <p role="status">{finished ? meeting.detail : `Working out ${Math.min(...pending)}. This takes longer the first time.`}</p>
       </section>
       <figure className="chart ages">
@@ -157,7 +157,7 @@ function Histories({ reports, stale, onRange, onPerson, onCompare }: CompareProp
         <section className="always">
           <Out href={albumUrl(favourite.artist, favourite.title)} decorative><Cover {...favourite} /></Out>
           <p>
-            <b>You’ll always have <Out href={albumUrl(favourite.artist, favourite.title)}>{favourite.title}</Out></b>
+            <b>They’ll always have <Out href={albumUrl(favourite.artist, favourite.title)}>{favourite.title}</Out></b>
             <Out href={artistUrl(favourite.artist)}>{favourite.artist}</Out>, with {favourite.plays[0].toLocaleString()} plays from{' '}
             {first.user} and {favourite.plays[1].toLocaleString()} from {second.user}
           </p>

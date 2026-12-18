@@ -38,7 +38,7 @@ describe('linesShareText', () => {
       2026,
     )
     expect(linesShareText(['rappzula', 'JoshuaOliver'], meeting)).toBe(
-      'rappzula and JoshuaOliver: You were both 22 in 2009. Your music is 20 years apart now. Compare yours at scrobbleyears.com',
+      'rappzula and JoshuaOliver: They were both 22 in 2009. Their music is 20 years apart now. Compare yours at scrobbleyears.com',
     )
   })
 })

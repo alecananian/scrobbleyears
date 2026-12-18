@@ -23,7 +23,7 @@ Playing a 2026 Deftones album doesn't make someone 20. When an artist was clearl
 
 Other artists are left alone, including anyone outside the 3,000 most popular. The report names the albums it moved and has a button to use release dates only. The rule is in [shared/eras.ts](shared/eras.ts), and the results are in `data/artist-eras.json`.
 
-### Your Scrobble Years
+### Scrobble Years by year
 
 All-time reports also chart the listening age for every calendar year since the person joined Last.fm. Each year is worked out like a normal report. Years are left blank when fewer than half the plays could be dated, or when the winning span has fewer than 30 plays.
 

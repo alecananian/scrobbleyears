@@ -31,10 +31,10 @@ function headline(points: Point[]): string | null {
   const [first, last] = [points[0]!, points.at(-1)!]
   const change = last.age - first.age
   const years = last.year - first.year
-  if (Math.abs(change) <= 2) return `You’ve hardly aged a day: ${first.age} in ${first.year}, and ${last.age} in ${last.year}.`
+  if (Math.abs(change) <= 2) return `It’s hardly aged a day: ${first.age} in ${first.year}, and ${last.age} in ${last.year}.`
   return change > 0
     ? `It’s gone up ${change} years in ${years}, from ${first.age} to ${last.age}.`
-    : `You’re growing younger, from ${first.age} in ${first.year} to ${last.age} in ${last.year}.`
+    : `It’s growing younger, from ${first.age} in ${first.year} to ${last.age} in ${last.year}.`
 }
 
 interface AgeChartProps {
@@ -87,11 +87,11 @@ export function AgeChart({ report, since, onOpen }: AgeChartProps) {
   return (
     <figure className="chart ages">
       <figcaption>
-        <h2>Your Scrobble Years</h2>
+        <h2>{user}’s Scrobble Years</h2>
         <p className="sub" role="status">
           {current !== null
-            ? `Working out your listening age in ${current}…`
-            : `Your listening age for every year you’ve been scrobbling. ${summary ?? ''}`}
+            ? `Working out the listening age for ${current}…`
+            : `The listening age for every year ${user} has been scrobbling. ${summary ?? ''}`}
         </p>
       </figcaption>
       <div ref={box} className="plot" onPointerLeave={() => setActive(null)}>

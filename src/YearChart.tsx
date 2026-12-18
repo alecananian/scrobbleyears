@@ -49,10 +49,10 @@ export function YearChart({ report }: { report: Report }) {
   return (
     <figure className="chart">
       <figcaption>
-        <h2>Your listening by release year</h2>
+        <h2>Listening by release year</h2>
         <ul className="legend">
-          {era && <li><i className="key era" />Your standout years</li>}
-          <li><i className="key mine" />{era ? 'Your other years' : 'You'}</li>
+          {era && <li><i className="key era" />Standout years</li>}
+          <li><i className="key mine" />{era ? 'Other years' : report.user}</li>
           <li><i className="key line" />{typicalName}</li>
         </ul>
       </figcaption>
@@ -105,7 +105,7 @@ export function YearChart({ report }: { report: Report }) {
             style={{ left: Math.min(Math.max(x(active) + band / 2, 84), width - 84) }}
           >
             <span>{active}</span>
-            <div><b>{percent(report.mine[active] ?? 0)}</b> you</div>
+            <div><b>{percent(report.mine[active] ?? 0)}</b> {report.user}</div>
             <div><b>{percent(report.typical[active] ?? 0)}</b> {typicalName.toLowerCase()}</div>
           </div>
         )}
@@ -114,7 +114,7 @@ export function YearChart({ report }: { report: Report }) {
         <summary>Show as a table</summary>
         <div className="table">
           <table>
-            <thead><tr><th>Release year</th><th>You</th><th>{typicalName}</th></tr></thead>
+            <thead><tr><th>Release year</th><th>{report.user}</th><th>{typicalName}</th></tr></thead>
             <tbody>
               {years.filter((yr) => report.mine[yr] || (report.typical[yr] ?? 0) >= 0.005).reverse().map((yr) => (
                 <tr key={yr}><td>{yr}</td><td>{percent(report.mine[yr] ?? 0)}</td><td>{percent(report.typical[yr] ?? 0)}</td></tr>
