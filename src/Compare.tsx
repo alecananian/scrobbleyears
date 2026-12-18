@@ -11,6 +11,7 @@ import { type AgePoint, findMeeting } from './meeting.ts'
 import { Out } from './Out.tsx'
 import { reportUrl } from './route.ts'
 import { ShareActions } from './ShareActions.tsx'
+import { halvesShareText, linesShareText } from './shareText.ts'
 import { useYearAges, type YearAges } from './useYearAges.ts'
 
 export interface CompareProps {
@@ -75,6 +76,7 @@ function Halves({ reports, stale, onPerson, onCompare }: CompareProps) {
         path={reportUrl({ user: first.user, versus: second.user, range: first.range, useEras: true })}
         draw={() => drawHalvesImage(reports)}
         ready={both}
+        shareText={both ? halvesShareText([first.user, second.user], [ages[0]!, ages[1]!], first.range) : ''}
         compareLabel="Compare someone else"
         friendsOf={first.user}
         skip={[second.user]}
@@ -163,6 +165,7 @@ function Histories({ reports, stale, onRange, onPerson, onCompare }: CompareProp
         path={reportUrl({ user: first.user, versus: second.user, range: 'all', useEras: true })}
         draw={() => drawLinesImage(reports, lines, meeting)}
         ready={finished && meeting.year !== null}
+        shareText={linesShareText(users, meeting)}
         compareLabel="Compare someone else"
         friendsOf={first.user}
         skip={[second.user]}

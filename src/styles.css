@@ -127,6 +127,8 @@ article > * { min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 .share { display: grid; gap: 12px; }
+.actions .primary { background: var(--ink); color: var(--paper); }
+.actions .primary:hover:not(:disabled) { opacity: 0.85; }
 button:disabled { opacity: 0.45; cursor: default; background: transparent; color: inherit; }
 .versus { display: grid; gap: 14px; max-width: 40rem; }
 .versus form { display: flex; gap: 10px; max-width: 26rem; }

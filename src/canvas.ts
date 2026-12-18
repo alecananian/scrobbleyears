@@ -1,4 +1,5 @@
 import { blurredCovers, loadImage, SHADE } from './coverTheme.ts'
+import { SITE } from './shareText.ts'
 
 /** Every share image is this size, which suits most social feeds. */
 export const W = 1080
@@ -6,8 +7,6 @@ export const H = 1350
 /** Space around the edge. */
 export const M = 84
 export const DARK = '#17171b'
-/** Where people can get their own. Every share image says it. */
-export const SITE = 'scrobbleyears.com'
 const FONT = '"Bricolage Grotesque Variable", system-ui, sans-serif'
 /** The logo's outer edge, from Logo.tsx. */
 const LOGO =
