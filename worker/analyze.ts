@@ -12,6 +12,8 @@ import type { Env } from './env.ts'
 import { Lastfm } from './lastfm.ts'
 import { readYears } from './years.ts'
 
+/** Enough covers to fill the background, which uses four. */
+const TOP_COVERS = 4
 const USER_ALBUMS = 200
 /** Share of a year's plays we need dates for before putting it on the all-time chart. */
 const MIN_YEAR_COVERAGE = 0.5
@@ -222,6 +224,7 @@ async function run(
     asOf,
     listeners,
     since: range === 'all' ? await lastfm.since(user) : undefined,
+    topCovers: [...new Set(played.flatMap((a) => art[albumKey(a.artist, a.title)] ?? []))].slice(0, TOP_COVERS),
     coverage: {
       albums: played.length,
       dated: myDated.length,
