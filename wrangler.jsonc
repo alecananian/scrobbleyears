@@ -15,8 +15,8 @@
     {
       "binding": "DB",
       "database_name": "listening-age",
-      // Replace with the id printed by `npx wrangler d1 create listening-age`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // From `npx wrangler d1 create listening-age`. Not a secret.
+      "database_id": "f6b9ecc7-daf9-44aa-8fe3-1b232b5a7545",
       "migrations_dir": "migrations"
     }
   ],
