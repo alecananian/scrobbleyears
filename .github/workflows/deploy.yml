@@ -1,0 +1,97 @@
+name: Deploy
+
+# Every merge to main goes live on Cloudflare. It can also be run by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Reload the release years in data/seed.sql into D1
+        type: boolean
+        default: false
+
+# One deploy at a time. A newer merge waits for the one in progress instead of cancelling it halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://scrobbleyears.com
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Enough history to tell whether this push changed data/seed.sql.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the setup
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (see README)."
+            exit 1
+          fi
+          if grep -q '"database_id": "00000000-0000-0000-0000-000000000000"' wrangler.jsonc; then
+            echo "::error::wrangler.jsonc still has the placeholder database_id. Run 'npx wrangler d1 create listening-age' and commit the id it prints."
+            exit 1
+          fi
+
+      - run: npm test
+
+      # Type-checks too.
+      - run: npm run build
+
+      - name: Update the database
+        run: npx wrangler d1 migrations apply listening-age --remote
+
+      # The seed rewrites about 20,000 rows, so it only runs when the database is empty, when the file changes, or on request.
+      - name: Decide whether to load release years
+        id: seed
+        env:
+          BEFORE: ${{ github.event.before }}
+          ASKED: ${{ inputs.seed }}
+        run: |
+          saved=$(npx wrangler d1 execute listening-age --remote --command "SELECT COUNT(*) AS n FROM album_years" --json | jq '.[0].results[0].n')
+          echo "Release years in the database: $saved"
+          if [ "$ASKED" = "true" ] || [ "${saved:-0}" -lt 1000 ]; then
+            echo "load=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && ! git diff --quiet "$BEFORE" HEAD -- data/seed.sql; then
+            echo "load=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "load=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Load release years
+        if: steps.seed.outputs.load == 'true'
+        run: npx wrangler d1 execute listening-age --remote --file=data/seed.sql --yes
+
+      - name: Deploy
+        run: npx wrangler deploy
+
+      # Optional: keeps the Last.fm key in GitHub. Without this secret, the key set with `wrangler secret put` stays as it is.
+      - name: Update the Last.fm key
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+        run: |
+          if [ -n "$LASTFM_API_KEY" ]; then
+            printf '%s' "$LASTFM_API_KEY" | npx wrangler secret put LASTFM_API_KEY
+          else
+            echo "No LASTFM_API_KEY secret in GitHub; keeping the one already on the worker."
+          fi
