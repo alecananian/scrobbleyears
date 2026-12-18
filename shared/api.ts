@@ -57,6 +57,11 @@ interface ReportBase {
   moved: MovedAlbum[]
   /** For all-time reports, the first year this person could have scrobbled. */
   since?: number
+  /**
+   * Covers of the most played albums, for the background when there are no standout albums
+   * to take it from. Missing from reports saved before it existed.
+   */
+  topCovers?: string[]
 }
 
 export interface Done extends ReportBase {

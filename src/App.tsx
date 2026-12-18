@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { isThin } from '../shared/age.ts'
-import { chooseReading, type Done, type LoadingAlbum, type Working } from '../shared/api.ts'
+import { chooseReading, type Done, type LoadingAlbum, type Report, type Working } from '../shared/api.ts'
 import { defaultRange, isRange, type Range, rangeChoices, rangeLabel, rangePhrase } from '../shared/ranges.ts'
 import { AgeChart } from './AgeChart.tsx'
 import { Backdrop } from './Backdrop.tsx'
@@ -34,6 +34,15 @@ function readRoute(): Route {
 const HOME: Route = { user: '', versus: '', range: defaultRange(), useEras: true }
 
 /** Mixes two people's covers into one background, for when they share a single story. */
+/**
+ * The covers a person's half of the background is made from: their standout albums, or when
+ * there aren't any (too little listening to tell), simply what they play most.
+ */
+function backdropAlbums(report: Report): { image?: string }[] {
+  const standout = report.eraAlbums.filter((a) => a.image)
+  return standout.length ? standout : (report.topCovers ?? []).map((image) => ({ image }))
+}
+
 function blend([first = [], second = []]: string[][]): string[][] {
   const mixed = [first[0], second[0], first[1], second[1]].filter((url) => url !== undefined)
   return mixed.length ? [mixed] : []
@@ -88,7 +97,7 @@ export function App() {
   if (!allDone && early?.visit !== visit && loaded.every((albums) => albums.length)) setEarly({ visit, albums: loaded })
   const theme = useCoverTheme(
     !user ? null
-    : allDone ? people.map((p) => chooseReading(p.done!, route.useEras).eraAlbums)
+    : allDone ? people.map((p) => backdropAlbums(chooseReading(p.done!, route.useEras)))
     : early?.visit === visit ? early.albums
     : null,
   )
@@ -133,7 +142,13 @@ export function App() {
 
   return (
     <>
-      <Backdrop sides={versus && range === 'all' ? blend(theme.sides) : theme.sides} />
+      <Backdrop
+        sides={
+          // All-time comparisons share one blended background. So does a comparison where one
+          // person has no covers at all, rather than leaving their half bare.
+          versus && (range === 'all' || theme.sides.some((side) => !side.length)) ? blend(theme.sides) : theme.sides
+        }
+      />
       <header className="top">
         <a
           href="/"
