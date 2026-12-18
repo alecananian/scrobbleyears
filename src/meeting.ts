@@ -26,21 +26,21 @@ export function findMeeting(first: AgePoint[], second: AgePoint[], thisYear: num
     .sort((a, b) => a.year - b.year)
   const latest = both.at(-1)
   if (!latest)
-    return { headline: 'Your years don’t overlap yet', detail: 'There’s no year with enough listening from both of you.', year: null }
+    return { headline: 'Their years don’t overlap yet', detail: 'There’s no year with enough listening from both of them.', year: null }
 
   const when = latest.year === thisYear ? 'now' : `in ${latest.year}`
   const same = both.findLast((p) => p.gap === 0)
   if (same === latest)
-    return { headline: `You’re both ${latest.age} ${when}`, detail: 'Your music is exactly the same age.', year: latest.year }
+    return { headline: `They’re both ${latest.age} ${when}`, detail: 'Their music is exactly the same age.', year: latest.year }
   if (same)
-    return { headline: `You were both ${same.age} in ${same.year}`, detail: `Your music is ${apart(latest.gap)} ${when}.`, year: same.year }
+    return { headline: `They were both ${same.age} in ${same.year}`, detail: `Their music is ${apart(latest.gap)} ${when}.`, year: same.year }
 
   const closest = both.reduce((best, p) => (p.gap <= best.gap ? p : best))
   if (closest === latest)
-    return { headline: 'You’ve never been closer', detail: `Your music is ${apart(latest.gap)} ${when}.`, year: latest.year }
+    return { headline: 'They’ve never been closer', detail: `Their music is ${apart(latest.gap)} ${when}.`, year: latest.year }
   return {
-    headline: `You were closest in ${closest.year}`,
-    detail: `Your music was ${apart(closest.gap)} then, and it’s ${apart(latest.gap)} ${when}.`,
+    headline: `They were closest in ${closest.year}`,
+    detail: `Their music was ${apart(closest.gap)} then, and it’s ${apart(latest.gap)} ${when}.`,
     year: closest.year,
   }
 }
