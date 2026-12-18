@@ -57,6 +57,16 @@
 .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .backdrop .layer { position: absolute; inset: 0; display: flex; background: #17171b; animation: fade-in 1.6s ease-in-out; }
 .backdrop .side { position: relative; flex: 1; overflow: hidden; }
+/*
+ * Two people: each side reaches past the middle, and the right one fades in across the overlap,
+ * so the colours blend instead of meeting at a hard line. The fade is eased so it has no visible edge.
+ */
+.backdrop .side:has(+ .side) { position: absolute; inset: 0 34% 0 0; }
+.backdrop .side + .side {
+  position: absolute;
+  inset: 0 0 0 34%;
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.08) 8%, rgb(0 0 0 / 0.3) 19%, rgb(0 0 0 / 0.7) 33%, rgb(0 0 0 / 0.92) 42%, #000 48.5%);
+}
 .backdrop .blur { position: absolute; inset: -12%; display: grid; grid-template: 1fr 1fr / 1fr 1fr; filter: blur(90px) saturate(1.9); }
 .backdrop .layer::after { content: ''; position: absolute; inset: 0; background: rgb(8 8 10 / 0.6); }
 .backdrop img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
