@@ -52,6 +52,8 @@ function Halves({ reports, stale, onPerson, onCompare }: CompareProps) {
   const ages = reports.map((r) => r.result?.age)
   const both = ages[0] !== undefined && ages[1] !== undefined
   const gap = both ? Math.abs(ages[0]! - ages[1]!) : null
+  // The image shows the albums you both play, so saving waits for them, unless Last.fm couldn't say.
+  const drawable = both && shared !== undefined
   return (
     <article className={stale ? 'stale' : ''}>
       <section className="duel hero">
@@ -74,8 +76,8 @@ function Halves({ reports, stale, onPerson, onCompare }: CompareProps) {
       </section>
       <ShareActions
         path={reportUrl({ user: first.user, versus: second.user, range: first.range, useEras: true })}
-        draw={() => drawHalvesImage(reports)}
-        ready={both}
+        draw={() => drawHalvesImage(reports, shared ?? null)}
+        ready={drawable}
         shareText={both ? halvesShareText([first.user, second.user], [ages[0]!, ages[1]!], first.range) : ''}
         compareLabel="Compare someone else"
         friendsOf={first.user}
@@ -176,17 +178,18 @@ function Histories({ reports, stale, onRange, onPerson, onCompare }: CompareProp
   )
 }
 
-/** Albums both people play. Null until we know, and it stays that way if Last.fm can't say. */
-function useShared([first, second]: [Report, Report]): SharedDone | null {
+/** Albums both people play. Undefined while we wait, and null if Last.fm couldn't say. */
+function useShared([first, second]: [Report, Report]): SharedDone | null | undefined {
   const query = new URLSearchParams({ user: first.user, with: second.user, range: first.range }).toString()
-  const [state, setState] = useState<{ query: string; shared: SharedDone } | null>(null)
+  const [state, setState] = useState<{ query: string; shared: SharedDone | null } | null>(null)
   useEffect(() => {
     const abort = new AbortController()
     fetch(`/api/shared?${query}`, { signal: abort.signal })
       .then((r) => r.json() as Promise<SharedResponse>)
-      .then((body) => body.status === 'done' && setState({ query, shared: body }))
-      .catch(() => {})
+      .then((body) => setState({ query, shared: body.status === 'done' ? body : null }))
+      // A request we cancelled isn't a failure: another one for the new pair is on its way.
+      .catch(() => abort.signal.aborted || setState({ query, shared: null }))
     return () => abort.abort()
   }, [query])
-  return state?.query === query ? state.shared : null
+  return state?.query === query ? state.shared : undefined
 }
