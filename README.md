@@ -82,7 +82,17 @@ The job runs in a GitHub environment called `production`. To require approval be
 
 ## Release years
 
-Last.fm doesn't provide release dates, so they come from [MusicBrainz](https://musicbrainz.org), which allows one request per second. All lookups go through a single Durable Object that enforces this, and every answer is saved in D1.
+Last.fm doesn't provide release dates, so they come from [MusicBrainz](https://musicbrainz.org). Most come from its free data download, loaded into the `release_years` table, so they're instant. Albums missing from it are looked up live, at the one request a second MusicBrainz allows. All live lookups go through a single Durable Object that enforces this, and every answer is saved in the `album_years` table.
+
+### Loading the MusicBrainz download
+
+This needs the Workers Paid plan: the table has about 5.5 million rows, and the free plan allows 100,000 database writes a day.
+
+1. Download `release-group.tar.xz` (about 1 GB) from the newest folder in [the JSON dumps](https://data.metabrainz.org/pub/musicbrainz/data/json-dumps/).
+2. `node --max-old-space-size=8192 scripts/build-release-years.ts path/to/release-group.tar.xz` writes `data/.release-years.sql`. It takes about four minutes.
+3. `npx wrangler d1 execute listening-age --remote --file data/.release-years.sql` loads it. Use `--local` for your local copy.
+
+Every row is replaced, so it's safe to run again. Every month or two keeps new albums current; live lookups cover them in between.
 
 These files ship with the app:
 

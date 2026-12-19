@@ -6,12 +6,12 @@ export interface AlbumRef {
   title: string
 }
 
-interface ReleaseGroup {
+export interface ReleaseGroup {
   title: string
   'first-release-date'?: string
   'primary-type'?: string
   'secondary-types'?: string[]
-  'artist-credit'?: { name: string; artist: { name: string } }[]
+  'artist-credit'?: { name: string; joinphrase?: string; artist: { name: string } }[]
 }
 
 export const BATCH_SIZE = 15
@@ -34,6 +34,16 @@ function versionRank(group: ReleaseGroup): number {
   return group['primary-type'] === 'Album' ? 0 : 1
 }
 
+/**
+ * A release group's year and how good a stand-in it is (lower is better), or null if it
+ * shouldn't be used at all. Shared with scripts/build-release-years.ts, so both agree.
+ */
+export function candidate(group: ReleaseGroup, thisYear: number): { year: number; rank: number } | null {
+  if (group['secondary-types']?.includes('Compilation')) return null
+  const year = Number(group['first-release-date']?.slice(0, 4))
+  return year >= 1900 && year <= thisYear ? { year, rank: versionRank(group) } : null
+}
+
 /** Picks the earliest release of the best-matching version, or null if there isn't one. */
 export function matchYears(albums: AlbumRef[], body: unknown): Map<string, number | null> {
   const groups = (body as { 'release-groups'?: ReleaseGroup[] })['release-groups'] ?? []
@@ -46,11 +56,9 @@ export function matchYears(albums: AlbumRef[], body: unknown): Map<string, numbe
       .filter(
         (g) =>
           normalize(cleanTitle(g.title)) === title &&
-          !g['secondary-types']?.includes('Compilation') &&
           g['artist-credit']?.some((c) => normalize(c.name) === artist || normalize(c.artist.name) === artist),
       )
-      .map((g) => ({ year: Number(g['first-release-date']?.slice(0, 4)), rank: versionRank(g) }))
-      .filter(({ year }) => year >= 1900 && year <= thisYear)
+      .flatMap((g) => candidate(g, thisYear) ?? [])
       .sort((a, b) => a.rank - b.rank || a.year - b.year)
     years.set(album.key, candidates[0]?.year ?? null)
   }
