@@ -27,10 +27,11 @@ describe('shares', () => {
 })
 
 describe('ageForEra', () => {
-  it('assumes you were 18 in the middle of the span', () => {
-    expect(ageForEra({ start: 1976, end: 1980 }, NOW)).toBe(66)
-    expect(ageForEra({ start: 2022, end: 2026 }, NOW)).toBe(20)
-    expect(ageForEra({ start: 1925, end: 1929 }, NOW)).toBe(100)
+  it('assumes you were 18 in the year the listening centres on', () => {
+    expect(ageForEra({ middle: 1978 }, NOW)).toBe(66)
+    expect(ageForEra({ middle: 2024 }, NOW)).toBe(20)
+    expect(ageForEra({ middle: NOW }, NOW)).toBe(18)
+    expect(ageForEra({ middle: 1927 }, NOW)).toBe(100)
   })
 })
 
@@ -43,6 +44,19 @@ describe('listeningAge', () => {
   })
   it('gives a young age to someone who mostly plays new releases', () => {
     expect(listeningAge([...albums(2022, 2026, 40), ...albums(1980, 2015, 10)], typical, NOW)!.age).toBe(20)
+  })
+  it('can go below 20 for someone who mostly plays this year’s releases', () => {
+    const mine = [...albums(2026, 2026, 40), ...albums(2022, 2025, 4), ...albums(1980, 2015, 10)]
+    const result = listeningAge(mine, typical, NOW)!
+    expect(result.era).toMatchObject({ start: 2022, end: 2026, middle: 2026 })
+    expect(result.age).toBe(18)
+  })
+  it('places the age where the plays sit within the span', () => {
+    const mine = [...albums(1994, 1994, 12, 40), ...albums(1995, 1998, 8), ...albums(2022, 2026, 25)]
+    const result = listeningAge(mine, typical, NOW)!
+    expect(result.era.start).toBeLessThanOrEqual(1994)
+    expect(result.age).toBe(NOW - result.era.middle + 18)
+    expect(result.era.middle).toBeLessThan(1996)
   })
   it('is not decided by one old album on repeat', () => {
     const mine = [...albums(2008, 2012, 30), { artist: 'A', title: 'B', plays: 1000, year: 1965 }]

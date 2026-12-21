@@ -8,7 +8,6 @@ export function Explanation({ report }: { report: Report }) {
   const { result, coverage, asOf, user } = report
   if (!result) return null
   const { era, runnerUp, age } = result
-  const middle = (era.start + era.end) / 2
   const skipped = [
     coverage.holiday ? count(coverage.holiday, 'holiday album') : '',
     coverage.compilations ? count(coverage.compilations, 'compilation') : '',
@@ -46,8 +45,8 @@ export function Explanation({ report }: { report: Report }) {
         <li>
           <h3>We turned those years into an age</h3>
           <p>
-            People tend to stay attached to the music of their late teens. Someone who was {FORMATIVE_AGE} in {middle}, the
-            middle of that span, would be {age} in {asOf}.
+            People tend to stay attached to the music of their late teens. Within those years, {user}’s listening centres
+            on {era.middle}. Someone who was {FORMATIVE_AGE} in {era.middle} would be {age} in {asOf}.
           </p>
         </li>
       </ol>
