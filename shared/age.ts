@@ -18,6 +18,8 @@ export interface Era {
   albums: number
   /** Every play of those albums, without softening repeats. */
   plays: number
+  /** Release year at the centre of the listening in this span, weighted like the shares. */
+  middle: number
   score: number
 }
 
@@ -77,17 +79,22 @@ export function rankEras(albums: DatedAlbum[], typical: YearShares, currentYear:
     const inSpan = albums.filter((a) => a.year >= start && a.year <= end)
     if (inSpan.length < MIN_ALBUMS_IN_ERA) continue
     const plays = inSpan.reduce((sum, a) => sum + a.plays, 0)
+    const weights = inSpan.reduce((sum, a) => sum + weight(a.plays), 0)
+    const middle = Math.round(inSpan.reduce((sum, a) => sum + a.year * weight(a.plays), 0) / weights)
     const share = sumSpan(mine, start)
     const typicalShare = sumSpan(typical, start)
     const score = share * Math.log2((share + 0.005) / (typicalShare + 0.005))
-    eras.push({ start, end, share, typicalShare, albums: inSpan.length, plays, score })
+    eras.push({ start, end, share, typicalShare, albums: inSpan.length, plays, middle, score })
   }
   return eras.sort((a, b) => b.score - a.score || b.share - a.share)
 }
 
-export function ageForEra(era: { start: number; end: number }, currentYear: number): number {
-  const middle = (era.start + era.end) / 2
-  return Math.min(MAX_AGE, Math.max(MIN_AGE, Math.round(currentYear - middle + FORMATIVE_AGE)))
+/**
+ * Uses where the plays actually sit within the span, not its centre. Otherwise the newest span
+ * (say 2022-2026) could never give less than 20, however new the music.
+ */
+export function ageForEra(era: { middle: number }, currentYear: number): number {
+  return Math.min(MAX_AGE, Math.max(MIN_AGE, currentYear - era.middle + FORMATIVE_AGE))
 }
 
 /** Below this many plays in the winning span, a couple of albums either way could change the age. */
